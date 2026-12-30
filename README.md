@@ -6,11 +6,11 @@ AI는 내 과제가 무엇이고 마감이 언제인지 혼자서는 모릅니�
 
 | 폴더 | 하는 일 |
 |---|---|
-| `mcp_server/` | **도구를 가진 쪽.** 일정을 저장하고 찾고 끝냄 표시를 하는 도구 세 개 |
-| `mcp_client/` | **도구를 쓰는 쪽.** 서버에 연결해서 AI가 도구를 쓰게 하는 챗봇 |
+| `mcp_server/` | **도구를 가진 쪽.** 일정을 저장하고, 찾고, 고치는 도구 다섯 개와 브리핑 프롬프트 |
+| `mcp_client/` | **도구를 쓰는 쪽.** 서버에 연결하는 웹사이트(`web.py`)와 터미널 챗봇(`chat.py`) |
 
 ```
-나 → mcp_client/chat.py 또는 Claude Code ⇄ AI (어떤 도구를 쓸지 고름)
+나 → 웹사이트 · 터미널 챗봇 · Claude Code ⇄ AI (어떤 도구를 쓸지 고름)
                   ⇅ MCP
          mcp_server/server.py (도구를 실행함) → schedule.db
 ```
@@ -22,6 +22,12 @@ AI는 내 과제가 무엇이고 마감이 언제인지 혼자서는 모릅니�
 | `add_schedule` | 과제나 시험이 새로 생겼을 때 | "빅데이터처리 보고서 1월 8일까지야" |
 | `find_schedules` | 일정을 물어볼 때 | "이번 주에 급한 거 있어?" |
 | `finish_schedule` | 냈거나 끝났을 때 | "보고서 냈어" |
+| `update_schedule` | 마감이나 범위가 바뀌었을 때 | "보고서 마감 1월 10일 18시로 미뤄졌어" |
+| `delete_schedule` | 잘못 저장했거나 취소됐을 때 | "그 일정 지워 줘" |
+
+`briefing` 프롬프트는 일주일 할 일을 급한 순서로 정리합니다. 챗봇에서는 `/브리핑`, Claude Code에서는 `/mcp__my-schedule__briefing`이라고 씁니다.
+
+AI가 자주 틀리는 것은 서버가 맡습니다. 남은 날짜와 마감이 지났는지(`late`)를 계산하고, 틀린 날짜는 이유와 함께 돌려보내고, 같은 일정이 두 번 저장되지 않게 막습니다.
 
 ## 설치
 
@@ -32,7 +38,19 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-## 1. 내 챗봇에서 쓰기
+## 1. 웹사이트에서 쓰기
+
+```bash
+.venv/bin/python mcp_client/web.py
+```
+
+브라우저에서 http://127.0.0.1:8000 을 엽니다. 끝낼 때는 터미널에서 Ctrl+C를 누릅니다. 8000번을 다른 프로그램이 쓰면 앞에 `PORT=8010`을 붙입니다.
+
+일정을 보고, 추가하고, 고치는 것은 AI 키 없이 됩니다. 화면의 버튼도 AI와 똑같은 MCP 도구를 부릅니다. AI에게 말로 부탁하려면 화면에 짓다 AI 키를 넣습니다. 키는 저장하지 않으므로 새로고침하면 다시 넣어야 합니다.
+
+내 컴퓨터에서만 열리는 사이트입니다. 로그인이 없으므로 인터넷에 그대로 올리지 마세요.
+
+## 2. 터미널 챗봇에서 쓰기
 
 ```bash
 .venv/bin/python mcp_client/chat.py
@@ -40,7 +58,7 @@ python3 -m venv .venv
 
 짓다 AI 키를 붙여넣고 물어봅니다. 키는 화면에 보이지 않고 파일에도 저장하지 않습니다. 다른 OpenAI 호환 AI를 쓰려면 `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` 환경 변수를 설정합니다.
 
-## 2. Claude Code에서 쓰기
+## 3. Claude Code에서 쓰기
 
 이 폴더에서 `claude`를 켜면 `.mcp.json`을 읽습니다. 서버를 쓸지 물으면 허용하고, `/mcp`에서 `my-schedule`을 확인합니다.
 
@@ -57,6 +75,14 @@ claude mcp add --scope user my-schedule -- "$PWD/.venv/bin/python" "$PWD/mcp_ser
 1. "빅데이터처리 3장 보고서 과제가 나왔어. 다음 주 금요일까지야. 내 일정에 저장해 줘"
 2. **껐다 켜고 새 대화에서** "내 일정에서 급한 과제 찾아 줘"
 3. "그 보고서 냈어"
+
+## 테스트
+
+임시 파일로 시험하므로 내 일정은 바뀌지 않습니다.
+
+```bash
+.venv/bin/python -m unittest discover tests
+```
 
 일정은 `mcp_server/schedule.db`에만 저장되고, 이 파일은 `.gitignore`에 있어 GitHub에 올라가지 않습니다.
 

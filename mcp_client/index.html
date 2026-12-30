@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과제·시험 일정</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f0,#141a18);--panel:light-dark(#fff,#1d2522);--ink:light-dark(#17211d,#e8eeeb);--soft:light-dark(#586760,#9dada6);--line:light-dark(#d5ddd9,#33403a);--main:light-dark(#0b6b4f,#5cc9a3);--on:light-dark(#fff,#0c1a15);--late:light-dark(#b3261e,#ff9a8f);--exam:light-dark(#7a4b00,#f0be62);--exam-bg:light-dark(#fdeccb,#3b2e14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;white-space:nowrap}
+button:hover{border-color:var(--main)}
+button.main{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding:28px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+h1{font-size:26px;line-height:1.3;margin:0}
+h2{font-size:15px;margin:26px 0 8px;color:var(--soft)}
+h2.late{color:var(--late)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+.day{text-align:center;font-size:13px;color:var(--soft);padding:4px 0;border-radius:8px}
+.day b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.day.today{background:var(--main)}.day.today,.day.today b{color:var(--on)}
+.dots{display:flex;justify-content:center;gap:3px;height:8px;margin-top:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--main)}
+.dots i.exam{background:var(--exam)}.today .dots i{background:var(--on)}
+ul{list-style:none;margin:0;padding:0}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
+.item+.item{border-top:1px solid var(--line)}
+.left{font-size:21px;font-weight:700;color:var(--main);font-variant-numeric:tabular-nums;white-space:nowrap}
+.is-late .left{color:var(--late)}
+.is-done .left,.is-done .title{color:var(--soft)}.is-done .title{text-decoration:line-through}
+.title{font-weight:600}
+.meta,.memo{font-size:14px;color:var(--soft)}
+.kind{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:0 7px;margin-right:6px;border:1px solid var(--line)}
+.kind.exam{background:var(--exam-bg);color:var(--exam);border-color:transparent}
+.acts{display:flex;gap:6px}.acts button{padding:5px 11px;font-size:14px}
+.empty{padding:32px 20px;text-align:center;color:var(--soft)}
+.more{margin-top:18px;display:flex;gap:8px;align-items:center;color:var(--soft);font-size:14px}
+.more input{width:18px;height:18px;accent-color:var(--main)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:sticky;top:20px;display:flex;flex-direction:column;height:min(680px,calc(100vh - 40px))}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.top h2{margin:0;color:var(--ink);font-size:16px}.top button{padding:4px 10px;font-size:14px}
+#log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{white-space:pre-wrap;max-width:92%}
+.me{align-self:flex-end;background:var(--main);color:var(--on);padding:8px 12px;border-radius:12px}
+.used{font-size:13px;color:var(--soft)}
+.err{color:var(--late)}
+.ask{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{color:var(--ink);font-size:16px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:22px}
+dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:13px}dialog h2{margin:0;font-size:19px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.end{display:flex;justify-content:flex-end;gap:8px}
+#say{min-height:24px;font-size:14px;color:var(--soft);margin-top:8px}#say.err{color:var(--late)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}aside{position:static;height:520px}}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.days{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:6px}.item{grid-template-columns:62px minmax(0,1fr);gap:10px}.left{font-size:18px}.acts{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="head">과제·시험 일정</h1><button class="main" id="new">일정 추가</button></header>
+  <div class="cols">
+    <main>
+      <div class="days" id="days" aria-label="앞으로 2주"></div>
+      <div id="say" role="status"></div>
+      <div id="board"></div>
+      <label class="more" style="display:flex"><input type="checkbox" id="done"> 끝낸 일정도 보기</label>
+    </main>
+    <aside>
+      <div class="top"><h2>AI에게 부탁하기</h2><button id="reset">새 대화</button></div>
+      <div id="log" aria-live="polite"><div class="msg used">"빅데이터처리 보고서 다음 주 금요일까지야. 저장해 줘"처럼 말하면 일정에 반영됩니다.</div></div>
+      <form class="ask" id="ask">
+        <input id="key" type="password" autocomplete="off" placeholder="짓다 AI 키 (저장하지 않음)" aria-label="짓다 AI 키">
+        <div class="row"><input id="q" autocomplete="off" placeholder="급한 과제 있어?" aria-label="질문"><button class="main">보내기</button></div>
+        <button type="button" id="brief">이번 주 브리핑 받기</button>
+      </form>
+    </aside>
+  </div>
+</div>
+<dialog id="dlg"><form id="form">
+  <h2 id="formTitle"></h2>
+  <div class="two"><label id="kindBox">종류<select name="kind"><option>과제</option><option>시험</option></select></label><label>과목<input name="subject" required></label></div>
+  <label>제목<input name="title" required></label>
+  <div class="two"><label>날짜<input name="due" type="date" required></label><label>시각 (선택)<input name="due_time" type="time"></label></div>
+  <label>메모 (선택)<textarea name="memo" rows="2"></textarea></label>
+  <div class="err" id="formErr" role="alert"></div>
+  <div class="end"><button type="button" id="cancel">취소</button><button class="main">저장</button></div>
+</form></dialog>
+<script>
+const $ = id => document.getElementById(id), form = $("form");
+let editing = null;
+
+// 화면에 넣는 글은 모두 textContent로 넣어서 일정 속 글이 코드로 실행되지 않게 한다
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function button(text, run) { const b = el("button", "", text); b.onclick = async () => { b.disabled = true; try { await run(); } catch (e) { say(e.message, true); } b.disabled = false; }; return b; }
+function say(text, err) { $("say").textContent = text; $("say").className = err ? "err" : ""; }
+async function post(path, body) {
+  let res;
+  try { res = await fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch { throw Error("웹사이트가 꺼져 있습니다. 터미널에서 web.py를 다시 실행하세요."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Error(data.error || "처리하지 못했습니다. 다시 시도해 주세요.");
+  return data;
+}
+const tool = (name, args) => post("tools/" + name, args);
+const daysLeft = (one, today) => Math.round((Date.parse(one.due.slice(0, 10)) - Date.parse(today)) / 864e5);
+
+async function load() {
+  const data = await tool("find_schedules", { include_done: $("done").checked });
+  const open = data.schedules.filter(s => !s.done), groups = [["마감 지남", []], ["오늘", []], ["7일 안", []], ["그 뒤", []], ["끝냄", []]];
+  for (const s of data.schedules) { const n = daysLeft(s, data.today); groups[s.done ? 4 : s.late ? 0 : n <= 0 ? 1 : n <= 7 ? 2 : 3][1].push(s); }
+  $("head").textContent = open.length ? `남은 일정 ${open.length}개` : "남은 일정이 없어요";
+  drawDays(open, data.today);
+  const board = $("board"); board.replaceChildren();
+  if (!data.count) board.append(el("div", "list empty", "저장된 일정이 없습니다. '일정 추가'를 누르거나 AI에게 말해 보세요."));
+  groups.forEach(([name, items], i) => {
+    if (!items.length) return;
+    const list = el("ul", "list"); items.forEach(s => list.append(drawItem(s)));
+    board.append(el("h2", i ? "" : "late", `${name} ${items.length}`), list);
+  });
+  if (data.count > data.schedules.length) board.append(el("p", "meta", `이 밖에 ${data.count - data.schedules.length}개가 더 있습니다.`));
+}
+function drawDays(items, today) {
+  const box = $("days"); box.replaceChildren();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(Date.parse(today) + i * 864e5), iso = d.toISOString().slice(0, 10), due = items.filter(s => s.due.startsWith(iso));
+    const cell = el("div", i ? "day" : "day today", "일월화수목금토"[d.getUTCDay()]), dots = el("div", "dots");
+    cell.append(el("b", "", d.getUTCDate()), dots);
+    due.slice(0, 3).forEach(s => dots.append(el("i", s.kind === "시험" ? "exam" : "")));
+    cell.title = due.map(s => `${s.subject} ${s.title}`).join("\n") || "일정 없음";
+    cell.setAttribute("aria-label", `${iso} 일정 ${due.length}개`); box.append(cell);
+  }
+}
+function drawItem(s) {
+  const li = el("li", "item" + (s.done ? " is-done" : s.late ? " is-late" : "")), body = el("div"), meta = el("div", "meta"), acts = el("div", "acts");
+  meta.append(el("span", s.kind === "시험" ? "kind exam" : "kind", s.kind), `${s.subject}, ${s.due}`);
+  body.append(el("div", "title", s.title), meta); if (s.memo) body.append(el("div", "memo", s.memo));
+  acts.append(s.done
+    ? button("되돌리기", async () => { await tool("update_schedule", { id: s.id, done: false }); await load(); say(`'${s.title}'을(를) 다시 남은 일정으로 옮겼습니다.`); })
+    : button("끝냄", async () => { await tool("finish_schedule", { id: s.id }); await load(); say(`'${s.title}'을(를) 끝냈습니다.`); }),
+    button("수정", () => openForm(s)),
+    button("삭제", async () => { if (!confirm(`'${s.title}' 일정을 지울까요? 되돌릴 수 없습니다.`)) return; await tool("delete_schedule", { id: s.id }); await load(); say(`'${s.title}'을(를) 지웠습니다.`); }));
+  li.append(el("div", "left", s.done ? "끝" : s.d_day), body, acts); return li;
+}
+function openForm(s) {
+  editing = s || null; form.reset(); $("formErr").textContent = "";
+  $("formTitle").textContent = s ? "일정 수정" : "일정 추가"; form.kind.disabled = !!s;
+  if (s) { for (const k of ["kind", "subject", "title", "memo"]) form[k].value = s[k]; form.due.value = s.due.slice(0, 10); form.due_time.value = (s.due.match(/\d\d:\d\d$/) || [""])[0]; }
+  $("dlg").showModal(); form.subject.focus();
+}
+form.onsubmit = async e => {
+  e.preventDefault();
+  const args = {}; for (const k of ["subject", "title", "due", "due_time", "memo"]) args[k] = form[k].value;
+  try {
+    const r = editing ? await tool("update_schedule", { id: editing.id, ...args }) : await tool("add_schedule", { kind: form.kind.value, ...args });
+    if (r.already) { $("formErr").textContent = "같은 일정이 이미 있습니다. 목록에서 수정해 주세요."; return; }
+    $("dlg").close(); await load(); say("저장했습니다.");
+  } catch (err) { $("formErr").textContent = err.message; }
+};
+$("new").onclick = () => openForm(); $("cancel").onclick = () => $("dlg").close();
+$("done").onchange = () => load().catch(e => say(e.message, true));
+
+const names = { add_schedule: "일정 추가", find_schedules: "일정 찾기", finish_schedule: "끝냄 표시", update_schedule: "일정 수정", delete_schedule: "일정 삭제" };
+function log(cls, text) { const m = el("div", "msg " + cls, text); $("log").append(m); $("log").scrollTop = 1e9; return m; }
+async function send(question, shown) {
+  const buttons = $("ask").querySelectorAll("button"); buttons.forEach(b => b.disabled = true);
+  log("me", shown); const wait = log("used", "생각하는 중…");
+  try {
+    const r = await post("chat", { question, key: $("key").value });
+    wait.remove(); if (r.tools.length) log("used", "사용한 도구: " + r.tools.map(t => names[t] || t).join(", "));
+    log("", r.answer); await load();
+  } catch (e) { wait.remove(); log("err", e.message); }
+  buttons.forEach(b => b.disabled = false);
+}
+$("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q) { $("q").value = ""; send(q, q); } };
+$("brief").onclick = () => send("/브리핑", "이번 주 브리핑");
+$("reset").onclick = async () => { try { await post("reset", {}); $("log").replaceChildren(); log("used", "새 대화를 시작했습니다. 저장한 일정은 그대로입니다."); } catch (e) { log("err", e.message); } };
+load().catch(e => say(e.message, true));
+</script>
+</body>
+</html>
