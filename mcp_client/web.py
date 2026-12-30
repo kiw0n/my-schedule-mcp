@@ -17,6 +17,7 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from chat import BASE_URL, ask, make_rules, server_params, to_openai
+from notify import watch
 
 PAGE = Path(__file__).resolve().parent / "index.html"
 
@@ -29,7 +30,11 @@ async def lifespan(app: Starlette):
         app.state.tools = (await mcp.list_tools()).tools
         app.state.messages = []
         app.state.lock = asyncio.Lock()
+        reminder = asyncio.create_task(watch(mcp))
         yield
+        reminder.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await reminder
 
 
 async def read_json(request: Request) -> dict | None:

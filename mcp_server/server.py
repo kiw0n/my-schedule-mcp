@@ -147,7 +147,7 @@ def find_schedules(words: list[str] | None = None, days: int | None = None, incl
         if days is not None and (date.fromisoformat(row["due"]) - date.today()).days > days:
             continue
         found.append(to_dict(row))
-    return {"today": date.today().isoformat(), "count": len(found), "schedules": found[:30]}
+    return {"today": date.today().isoformat(), "count": len(found), "schedules": found[:100]}
 
 
 @server.tool()
