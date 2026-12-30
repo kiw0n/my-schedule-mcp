@@ -16,7 +16,7 @@ BASE_URL = os.getenv("AI_BASE_URL", "https://hackathon.jitda.io/llm/v1")
 MODEL = os.getenv("AI_MODEL", "jitda-chat")
 RULES = (
     "너는 대학생의 과제와 시험 일정을 챙기는 비서다. 오늘은 {today} {weekday}요일이다. "
-    "일정에 대한 것은 반드시 도구로 찾아보고, 없으면 없다고 답한다. 한국어로 짧게 답한다."
+    "일정과 학교 공지에 대한 것은 반드시 도구로 찾아보고, 없으면 없다고 답한다. 한국어로 짧게 답한다."
 )
 
 

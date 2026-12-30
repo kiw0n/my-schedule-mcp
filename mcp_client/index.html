@@ -88,7 +88,7 @@ dialog form{display:grid;gap:13px}dialog h2{margin:0;font-size:19px;color:var(--
 </div>
 <dialog id="dlg"><form id="form">
   <h2 id="formTitle"></h2>
-  <div class="two"><label id="kindBox">종류<select name="kind"><option>과제</option><option>시험</option></select></label><label>과목<input name="subject" required></label></div>
+  <div class="two"><label id="kindBox">종류<select name="kind"><option>과제</option><option>시험</option><option>학사</option></select></label><label>과목<input name="subject" required></label></div>
   <label>제목<input name="title" required></label>
   <div class="two"><label>날짜<input name="due" type="date" required></label><label>시각 (선택)<input name="due_time" type="time"></label></div>
   <label>메모 (선택)<textarea name="memo" rows="2"></textarea></label>
@@ -169,7 +169,7 @@ form.onsubmit = async e => {
 $("new").onclick = () => openForm(); $("cancel").onclick = () => $("dlg").close();
 $("done").onchange = () => load().catch(e => say(e.message, true));
 
-const names = { add_schedule: "일정 추가", find_schedules: "일정 찾기", finish_schedule: "끝냄 표시", update_schedule: "일정 수정", delete_schedule: "일정 삭제" };
+const names = { add_schedule: "일정 추가", find_schedules: "일정 찾기", finish_schedule: "끝냄 표시", update_schedule: "일정 수정", delete_schedule: "일정 삭제", find_notices: "학교 공지 찾기", read_notice: "공지 읽기" };
 function log(cls, text) { const m = el("div", "msg " + cls, text); $("log").append(m); $("log").scrollTop = 1e9; return m; }
 async function send(question, shown) {
   const buttons = $("ask").querySelectorAll("button"); buttons.forEach(b => b.disabled = true);
